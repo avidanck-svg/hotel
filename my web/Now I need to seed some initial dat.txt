@@ -1,0 +1,149 @@
+Now I need to seed some initial data (rooms). Let me create a seed script and run it:
+Action: file_editor create /app/backend/seed_data.py --file-text "import asyncio
+from motor.motor_asyncio import AsyncIOMotorClient
+import os
+from dotenv import load_dotenv
+from pathlib import Path
+import uuid
+from datetime import datetime, timezone
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+mongo_url = os.environ['MONGO_URL']
+db_name = os.environ['DB_NAME']
+
+async def seed_data():
+    client = AsyncIOMotorClient(mongo_url)
+    db = client[db_name]
+    
+    rooms_data = [
+        {
+            \"id\": str(uuid.uuid4()),
+            \"name\": \"Deluxe AC Room\",
+            \"description\": \"Spacious deluxe room with air conditioning, perfect for couples or small families. Features modern amenities and comfortable bedding.\",
+            \"room_type\": \"Deluxe\",
+            \"has_ac\": True,
+            \"price_per_day\": 1500.0,
+            \"capacity\": 2,
+            \"amenities\": [\"Wi-Fi\", \"Air Conditioning\", \"TV\", \"Hot Water\", \"Room Service\", \"Attached Bathroom\"],
+            \"images\": [
+                \"https://images.unsplash.com/photo-1760067537116-de1f76fe8f95\",
+                \"https://images.unsplash.com/photo-1765745518673-b562b7304a53\"
+            ],
+            \"available\": True,
+            \"timestamp\": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            \"id\": str(uuid.uuid4()),
+            \"name\": \"Standard AC Room\",
+            \"description\": \"Comfortable standard room with air conditioning. Ideal for business travelers or solo guests seeking affordable luxury.\",
+            \"room_type\": \"Standard\",
+            \"has_ac\": True,
+            \"price_per_day\": 1500.0,
+            \"capacity\": 2,
+            \"amenities\": [\"Wi-Fi\", \"Air Conditioning\", \"TV\", \"Hot Water\", \"Attached Bathroom\"],
+            \"images\": [
+                \"https://images.unsplash.com/photo-1763419161907-1e00b2f883c5\",
+                \"https://images.unsplash.com/photo-1765745518673-b562b7304a53\"
+            ],
+            \"available\": True,
+            \"timestamp\": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            \"id\": str(uuid.uuid4()),
+            \"name\": \"Family AC Room\",
+            \"description\": \"Large family room with air conditioning, accommodating up to 4 guests. Perfect for families visiting Dhaka.\",
+            \"room_type\": \"Family\",
+            \"has_ac\": True,
+            \"price_per_day\": 1500.0,
+            \"capacity\": 4,
+            \"amenities\": [\"Wi-Fi\", \"Air Conditioning\", \"TV\", \"Hot Water\", \"Room Service\", \"Attached Bathroom\", \"Extra Bed\"],
+            \"images\": [
+                \"https://images.unsplash.com/photo-1760067537723-bb12d2674e15\",
+                \"https://images.unsplash.com/photo-1765745518673-b562b7304a53\"
+            ],
+            \"available\": True,
+            \"timestamp\": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            \"id\": str(uuid.uuid4()),
+            \"name\": \"Standard Non-AC Room\",
+            \"description\": \"Budget-friendly non-AC room with all essential amenities. Great value for money with ceiling fan and natural ventilation.\",
+            \"room_type\": \"Standard\",
+            \"has_ac\": False,
+            \"price_per_day\": 1500.0,
+            \"capacity\": 2,
+            \"amenities\": [\"Wi-Fi\", \"Ceiling Fan\", \"TV\", \"Hot Water\", \"Attached Bathroom\"],
+            \"images\": [
+                \"https://images.unsplash.com/photo-1763419161907-1e00b2f883c5\",
+                \"https://images.unsplash.com/photo-1765745518673-b562b7304a53\"
+            ],
+            \"available\": True,
+            \"timestamp\": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            \"id\": str(uuid.uuid4()),
+            \"name\": \"Economy Non-AC Room\",
+            \"description\": \"Simple and clean non-AC room, perfect for budget-conscious travelers. Includes all basic facilities.\",
+            \"room_type\": \"Economy\",
+            \"has_ac\": False,
+            \"price_per_day\": 1500.0,
+            \"capacity\": 2,
+            \"amenities\": [\"Wi-Fi\", \"Ceiling Fan\", \"Attached Bathroom\", \"Hot Water\"],
+            \"images\": [
+                \"https://images.unsplash.com/photo-1760067537723-bb12d2674e15\",
+                \"https://images.unsplash.com/photo-1765745518673-b562b7304a53\"
+            ],
+            \"available\": True,
+            \"timestamp\": datetime.now(timezone.utc).isoformat()
+        },
+        {
+            \"id\": str(uuid.uuid4()),
+            \"name\": \"Twin AC Room\",
+            \"description\": \"Twin bed AC room ideal for friends or colleagues traveling together. Separate beds with full amenities.\",
+            \"room_type\": \"Twin\",
+            \"has_ac\": True,
+            \"price_per_day\": 1500.0,
+            \"capacity\": 2,
+            \"amenities\": [\"Wi-Fi\", \"Air Conditioning\", \"TV\", \"Hot Water\", \"Room Service\", \"Attached Bathroom\", \"Twin Beds\"],
+            \"images\": [
+                \"https://images.unsplash.com/photo-1760067537116-de1f76fe8f95\",
+                \"https://images.unsplash.com/photo-1765745518673-b562b7304a53\"
+            ],
+            \"available\": True,
+            \"timestamp\": datetime.now(timezone.utc).isoformat()
+        }
+    ]
+    
+    admin_user = {
+        \"id\": str(uuid.uuid4()),
+        \"email\": \"admin@telabashik.com\",
+        \"password\": \"$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5NU7vNLHYCeK6\",
+        \"name\": \"Admin User\",
+        \"phone\": \"01625118121\",
+        \"role\": \"admin\",
+        \"timestamp\": datetime.now(timezone.utc).isoformat()
+    }
+    
+    existing_rooms = await db.rooms.count_documents({})
+    if existing_rooms == 0:
+        await db.rooms.insert_many(rooms_data)
+        print(f\"✓ Seeded {len(rooms_data)} rooms\")
+    else:
+        print(f\"Rooms already exist ({existing_rooms} rooms found)\")
+    
+    existing_admin = await db.users.find_one({\"email\": \"admin@telabashik.com\"})
+    if not existing_admin:
+        await db.users.insert_one(admin_user)
+        print(\"✓ Created admin user (email: admin@telabashik.com, password: admin123)\")
+    else:
+        print(\"Admin user already exists\")
+    
+    client.close()
+    print(\"\n✓ Database seeding completed!\")
+
+if __name__ == \"__main__\":
+    asyncio.run(seed_data())
+"
+Observation: Create successful: /app/backend/seed_data.py
